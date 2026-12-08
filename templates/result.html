@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prediction Result - Heart Disease Risk</title>
+    <title>Assessment Result - Heart Disease Predictor</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -15,7 +15,11 @@
             --border: #e2e8f0;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -30,7 +34,7 @@
 
         .container {
             width: 100%;
-            max-width: 760px;
+            max-width: 720px;
             background: var(--card);
             border-radius: 16px;
             box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
@@ -48,58 +52,95 @@
             justify-content: space-between;
         }
 
-        .header h1 { font-size: 20px; font-weight: 700; }
-        .header p { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+        }
 
-        .content { padding: 32px; }
+        .header p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
 
-        .status-card {
+        .content {
+            padding: 32px;
+        }
+
+        .patient-bar {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-left: 4px solid #0f172a;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .patient-bar span:first-child {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+        }
+
+        .patient-bar span:last-child {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .result-card {
             padding: 28px;
             border-radius: 14px;
             text-align: center;
             margin-bottom: 28px;
         }
 
-        .status-card.high-risk {
+        .high-risk {
             background: #fef2f2;
             border: 1px solid #fecaca;
             color: #991b1b;
         }
 
-        .status-card.low-risk {
+        .low-risk {
             background: #f0fdf4;
             border: 1px solid #bbf7d0;
             color: #166534;
         }
 
         .status-icon {
-            font-size: 44px;
+            font-size: 42px;
             margin-bottom: 12px;
-            display: block;
         }
 
-        .status-card h2 {
+        .result-card h2 {
             font-size: 24px;
             font-weight: 700;
             margin-bottom: 10px;
         }
 
-        .status-card p {
-            font-size: 14.5px;
+        .result-card p {
+            font-size: 15px;
             line-height: 1.6;
-            max-width: 560px;
+            max-width: 540px;
             margin: 0 auto;
         }
 
         .prob-pill {
             display: inline-block;
             margin-top: 16px;
-            padding: 6px 16px;
+            padding: 6px 14px;
             border-radius: 20px;
             font-size: 13px;
             font-weight: 600;
             background: rgba(255, 255, 255, 0.75);
-            border: 1px solid rgba(0, 0, 0, 0.08);
+            border: 1px solid currentColor;
         }
 
         .summary-title {
@@ -109,13 +150,11 @@
             letter-spacing: 0.8px;
             color: var(--text-muted);
             margin-bottom: 14px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--border);
         }
 
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 12px;
             margin-bottom: 28px;
         }
@@ -124,30 +163,34 @@
             background: #f8fafc;
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 12px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
         }
 
-        .summary-label {
-            font-size: 11px;
+        .summary-item span:first-child {
             color: var(--text-muted);
-            font-weight: 600;
-            text-transform: uppercase;
+            font-weight: 500;
         }
 
-        .summary-value {
-            font-size: 15px;
-            font-weight: 700;
+        .summary-item span:last-child {
+            font-weight: 600;
             color: var(--text-main);
-            margin-top: 4px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
         }
 
         .btn-back {
-            display: block;
-            width: 100%;
+            flex: 1;
             text-align: center;
             text-decoration: none;
-            padding: 14px 24px;
-            background: #0f172a;
+            padding: 14px 20px;
+            background: var(--primary);
             color: white;
             border-radius: 10px;
             font-size: 15px;
@@ -155,7 +198,25 @@
             transition: background 0.2s ease;
         }
 
-        .btn-back:hover { background: #1e293b; }
+        .btn-back:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-print {
+            padding: 14px 20px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-print:hover {
+            background: #e2e8f0;
+        }
 
         .footer {
             background: #f8fafc;
@@ -167,13 +228,23 @@
         }
 
         @keyframes slideUp {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        @media (max-width: 640px) {
-            .summary-grid { grid-template-columns: repeat(2, 1fr); }
-            .content { padding: 20px; }
+        @media (max-width: 540px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            .actions {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; }
+            .actions { display: none; }
         }
     </style>
 </head>
@@ -181,16 +252,21 @@
     <div class="container">
         <div class="header">
             <div>
-                <h1>Assessment Report</h1>
-                <p>10-Year Coronary Heart Disease Risk Analysis</p>
+                <h1>Clinical Assessment Report</h1>
+                <p>10-Year Coronary Heart Disease (CHD) Prediction</p>
             </div>
         </div>
 
         <div class="content">
-            <div class="status-card {{ risk_class }}">
-                <span class="status-icon">{% if risk_class == 'high-risk' %}⚠️{% else %}✅{% endif %}</span>
-                <h2>{{ result_title }}</h2>
-                <p>{{ result_message }}</p>
+            <div class="patient-bar">
+                <span>Patient Name</span>
+                <span>{{ patient_name }}</span>
+            </div>
+
+            <div class="result-card {{ risk_class }}">
+                <div class="status-icon">{% if risk_class == 'high-risk' %}⚠️{% else %}✅{% endif %}</div>
+                <h2>{{ status }}</h2>
+                <p>{{ message }}</p>
                 {% if risk_prob is not none %}
                     <div class="prob-pill">Estimated Risk Probability: {{ risk_prob }}%</div>
                 {% endif %}
@@ -199,20 +275,23 @@
             {% if summary %}
                 <div class="summary-title">Patient Vitals Summary</div>
                 <div class="summary-grid">
-                    {% for label, value in summary.items() %}
+                    {% for key, value in summary.items() %}
                         <div class="summary-item">
-                            <div class="summary-label">{{ label }}</div>
-                            <div class="summary-value">{{ value }}</div>
+                            <span>{{ key }}</span>
+                            <span>{{ value }}</span>
                         </div>
                     {% endfor %}
                 </div>
             {% endif %}
 
-            <a href="/" class="btn-back">← Assess Another Patient</a>
+            <div class="actions">
+                <a href="/" class="btn-back">← Assess Another Patient</a>
+                <button type="button" class="btn-print" onclick="window.print()">Print Report</button>
+            </div>
         </div>
 
         <div class="footer">
-            Disclaimer: This ML-generated assessment is for educational screening only and does not replace professional medical advice.
+            Disclaimer: This assessment is generated by a machine learning model for educational purposes and does not replace professional medical advice.
         </div>
     </div>
 </body>

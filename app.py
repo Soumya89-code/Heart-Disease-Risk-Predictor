@@ -9,6 +9,8 @@ model = joblib.load('heart_disease_model.pkl')
 scaler = joblib.load('scaler.pkl')
 
 def run_prediction(form_data):
+    patient_name = form_data.get('patient_name', '').strip() or "Not Provided"
+
     male = int(form_data['male'])
     age = float(form_data['age'])
     education = float(form_data['education'])
@@ -25,6 +27,7 @@ def run_prediction(form_data):
     heart_rate = float(form_data['heartRate'])
     glucose = float(form_data['glucose'])
 
+    # Exact 15 features expected by scaler.pkl
     features = [[
         male, age, education, current_smoker, cigs_per_day,
         bp_meds, prevalent_stroke, prevalent_hyp, diabetes,
@@ -55,6 +58,7 @@ def run_prediction(form_data):
         risk_class = "low-risk"
 
     patient_summary = {
+        "Patient Name": patient_name,
         "Gender": "Male" if male == 1 else "Female",
         "Age": f"{int(age)} Years",
         "Blood Pressure": f"{int(sys_bp)}/{int(dia_bp)} mmHg",
@@ -66,6 +70,7 @@ def run_prediction(form_data):
 
     return render_template(
         'result.html',
+        patient_name=patient_name,
         status=status,
         message=message,
         risk_class=risk_class,
@@ -79,7 +84,15 @@ def home():
         try:
             return run_prediction(request.form)
         except Exception as e:
-            return render_template('result.html', status="Prediction Error", message=str(e), risk_class="high-risk", risk_prob=None, summary={})
+            return render_template(
+                'result.html',
+                patient_name="N/A",
+                status="Prediction Error",
+                message=str(e),
+                risk_class="high-risk",
+                risk_prob=None,
+                summary={}
+            )
     return render_template('index.html')
 
 @app.route('/predict', methods=['POST'])
@@ -87,7 +100,15 @@ def predict():
     try:
         return run_prediction(request.form)
     except Exception as e:
-        return render_template('result.html', status="Prediction Error", message=str(e), risk_class="high-risk", risk_prob=None, summary={})
+        return render_template(
+            'result.html',
+            patient_name="N/A",
+            status="Prediction Error",
+            message=str(e),
+            risk_class="high-risk",
+            risk_prob=None,
+            summary={}
+        )
 
 if __name__ == '__main__':
     app.run(debug=True)
